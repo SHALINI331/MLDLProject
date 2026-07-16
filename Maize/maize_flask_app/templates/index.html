@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Maize Growth Stage Prediction System</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+</head>
+<body>
+
+<header class="app-header">
+    <h1>🌽 Smart Maize Growth Stage Prediction System</h1>
+    <p class="subtitle">Sensor-Based Random Forest&nbsp; + &nbsp;Image-Based NASNet CNN</p>
+</header>
+
+<main class="container">
+
+    {% if not models_ready %}
+    <div class="banner banner-error" id="model-banner">
+        Models not found: {{ missing_files|join(', ') }}. Place them inside the
+        <code>models/</code> folder next to <code>app.py</code>, then restart the server.
+    </div>
+    {% else %}
+    <div class="banner banner-ok" id="model-banner">
+        Models loaded successfully. Ready for prediction.
+    </div>
+    {% endif %}
+
+    <div id="form-error" class="banner banner-error hidden"></div>
+
+    <form id="predict-form">
+        <div class="grid-2">
+
+            <!-- LEFT PANEL: Image upload -->
+            <section class="panel">
+                <h2>Image-Based Prediction (CNN)</h2>
+
+                <label class="upload-box" id="upload-box" for="image-input">
+                    <img id="image-preview" src="" alt="" class="hidden">
+                    <span id="upload-placeholder">Click to upload a maize image<br><small>.jpg, .jpeg, .png</small></span>
+                </label>
+                <input type="file" id="image-input" name="image" accept=".jpg,.jpeg,.png" class="hidden" required>
+
+                <div class="result-row">
+                    <span class="result-label">NAS Prediction:</span>
+                    <span class="result-value" id="cnn-prediction">--</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">NAS Confidence:</span>
+                    <span class="result-value" id="cnn-confidence">--</span>
+                </div>
+            </section>
+
+            <!-- RIGHT PANEL: Sensor inputs -->
+            <section class="panel">
+                <h2>Sensor-Based Prediction (Random Forest)</h2>
+                <div class="field">
+                    <label for="days_after_sowing">Days After Sowing</label>
+                    <input type="number" step="any" id="days_after_sowing" name="days_after_sowing" required>
+                </div>
+                <div class="field">
+                    <label for="temperature">Temperature (&deg;C)</label>
+                    <input type="number" step="any" id="temperature" name="temperature" required>
+                </div>
+                <div class="field">
+                    <label for="humidity">Humidity (%)</label>
+                    <input type="number" step="any" id="humidity" name="humidity" required>
+                </div>
+                <div class="field">
+                    <label for="soil_moisture">Soil Moisture (%)</label>
+                    <input type="number" step="any" id="soil_moisture" name="soil_moisture" required>
+                </div>
+                <div class="field">
+                    <label for="rainfall">Rainfall (mm)</label>
+                    <input type="number" step="any" id="rainfall" name="rainfall" required>
+                </div>
+                <div class="field">
+                    <label for="ndvi">NDVI</label>
+                    <input type="number" step="any" id="ndvi" name="ndvi" required>
+                </div>
+            </section>
+        </div>
+
+        <div class="controls">
+            <button type="submit" class="btn btn-primary" id="predict-btn" {% if not models_ready %}disabled{% endif %}>Predict</button>
+            <button type="button" class="btn btn-secondary" id="reset-btn">Reset</button>
+        </div>
+        <div class="progress-wrap hidden" id="progress-wrap">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+        <p class="status-line" id="status-line">Ready.</p>
+    </form>
+
+    <div class="grid-2">
+        <!-- Report panel -->
+        <section class="panel">
+            <h2>Prediction Report</h2>
+            <pre id="report-box" class="report-box">Waiting for prediction...</pre>
+        </section>
+
+        <!-- Chart panel -->
+        <section class="panel">
+            <h2>Sensor vs Image Prediction Comparison</h2>
+            <canvas id="comparison-chart" height="260"></canvas>
+        </section>
+    </div>
+
+    <!-- History panel -->
+    <section class="panel">
+        <div class="history-header">
+            <h2>Prediction History</h2>
+            <button type="button" class="btn btn-danger btn-small" id="clear-history-btn">Clear</button>
+        </div>
+        <div class="table-wrap">
+            <table id="history-table">
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Sensor Prediction</th>
+                        <th>Image Prediction</th>
+                        <th>CNN Confidence</th>
+                        <th>Status (English)</th>
+                        <th>நிலை (தமிழ்)</th>
+                    </tr>
+                </thead>
+                <tbody id="history-body"></tbody>
+            </table>
+        </div>
+    </section>
+
+</main>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

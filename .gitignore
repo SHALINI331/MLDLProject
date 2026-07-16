@@ -1,0 +1,15 @@
+# Ignore trained models
+*.h5
+
+# Ignore Python cache
+__pycache__/
+
+# Ignore virtual environments
+venv/
+.venv/
+
+# Ignore environment files
+.env
+
+# Ignore Jupyter checkpoints
+.ipynb_checkpoints/
